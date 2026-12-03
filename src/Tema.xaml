@@ -1,0 +1,271 @@
+<!-- Tema escuro e minimalista do Risca: cores, campos, botões, caixinhas e menus. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Cores -->
+  <SolidColorBrush x:Key="Fundo" Color="#0B0B0B"/>
+  <SolidColorBrush x:Key="Superficie" Color="#141414"/>
+  <SolidColorBrush x:Key="SuperficieRealce" Color="#1B1B1B"/>
+  <SolidColorBrush x:Key="Elevado" Color="#181818"/>
+  <SolidColorBrush x:Key="Borda" Color="#222222"/>
+  <SolidColorBrush x:Key="BordaFoco" Color="#4A4A4A"/>
+  <SolidColorBrush x:Key="Texto" Color="#EDEDED"/>
+  <SolidColorBrush x:Key="TextoSuave" Color="#7C7C7C"/>
+  <SolidColorBrush x:Key="TextoApagado" Color="#4A4A4A"/>
+
+  <!-- Contorno que aparece só ao navegar com a tecla Tab -->
+  <Style x:Key="FocoTeclado">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="-2" RadiusX="9" RadiusY="9" Stroke="#6A6A6A" StrokeThickness="1.5" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Campo de texto sem moldura (a moldura arredondada fica no contêiner) -->
+  <Style TargetType="TextBox">
+    <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="CaretBrush" Value="{StaticResource Texto}"/>
+    <Setter Property="SelectionBrush" Value="#808080"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Botão principal: branco, arredondado -->
+  <Style x:Key="BotaoPrincipal" TargetType="Button">
+    <Setter Property="Foreground" Value="#0B0B0B"/>
+    <Setter Property="Background" Value="#EDEDED"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Padding" Value="14,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoTeclado}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="fundo" Background="{TemplateBinding Background}" CornerRadius="8"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#FFFFFF"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#C8C8C8"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Botão discreto: transparente, realça ao passar o mouse -->
+  <Style x:Key="BotaoDiscreto" TargetType="Button">
+    <Setter Property="Foreground" Value="{StaticResource TextoSuave}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoTeclado}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="fundo" Background="{TemplateBinding Background}" CornerRadius="8"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#242424"/>
+              <Setter Property="Foreground" Value="#EDEDED"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#2E2E2E"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Caixinha redonda -->
+  <Style TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoTeclado}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0">
+              <Ellipse x:Name="circulo" Stroke="#555555" StrokeThickness="1.5" Fill="Transparent"/>
+              <Path x:Name="marca" Data="M 5,9.2 L 7.8,12 L 13,6.4" Stroke="#0B0B0B" StrokeThickness="2"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
+            </Grid>
+            <ContentPresenter Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="circulo" Property="Stroke" Value="#A0A0A0"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="circulo" Property="Fill" Value="#9A9A9A"/>
+              <Setter TargetName="circulo" Property="Stroke" Value="#9A9A9A"/>
+              <Setter TargetName="marca" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Cabeçalho que abre e fecha a seção "Riscadas" -->
+  <Style x:Key="Alternador" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{StaticResource TextoSuave}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoTeclado}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="fundo" Background="Transparent" CornerRadius="8" Padding="10,7"
+                  BorderThickness="1" BorderBrush="Transparent">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="seta" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                         VerticalAlignment="Center" Margin="0,1,10,0" RenderTransformOrigin="0.5,0.5"/>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#151515"/>
+              <Setter Property="Foreground" Value="#EDEDED"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="seta" Property="RenderTransform">
+                <Setter.Value>
+                  <RotateTransform Angle="90"/>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Cartão de tarefa -->
+  <Style x:Key="Cartao" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Superficie}"/>
+    <Setter Property="BorderBrush" Value="#1C1C1C"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="Padding" Value="14,11"/>
+    <Setter Property="Margin" Value="0,0,0,8"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{StaticResource SuperficieRealce}"/>
+        <Setter Property="BorderBrush" Value="#262626"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Barra de rolagem fina -->
+  <Style TargetType="ScrollBar">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template>
+                  <ControlTemplate TargetType="Thumb">
+                    <Border CornerRadius="3" Background="#2C2C2C" Margin="2,0"/>
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Width" Value="10"/>
+        <Setter Property="MinWidth" Value="10"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Menu do botão direito -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Background="#1A1A1A" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="10" Padding="4">
+            <ItemsPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="#EDEDED"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="fundo" Background="Transparent" CornerRadius="6" Padding="12,7" MinWidth="140">
+            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="fundo" Property="Background" Value="#262626"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Dica ao passar o mouse -->
+  <Style TargetType="ToolTip">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Foreground" Value="#EDEDED"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Border Background="#1A1A1A" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="6" Padding="8,4">
+            <ContentPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
