@@ -4,7 +4,7 @@
 
 <h1 align="center">Risca</h1>
 
-<p align="center">App de tarefas simples para Windows. Sem conta, sem internet, sem instalação.</p>
+<p align="center">App de tarefas simples para Windows e Linux. Sem conta, sem internet, sem instalação.</p>
 
 <p align="center">
   <img src="recursos/captura.jpg" width="400" alt="Tela do Risca">
@@ -22,36 +22,64 @@ Só isso. De propósito.
 
 ## Como usar
 
-- Abra o **Risca.exe** com dois cliques.
+- **Windows:** abra o **Risca.exe** com dois cliques.
+- **Linux:** veja [Linux](#linux) abaixo.
 - Digite a tarefa e aperte **Enter** (ou clique em **Adicionar**).
 - Para definir um prazo, clique em **Prazo**: escolha um dia no calendário ou use
   os atalhos **Hoje**, **Amanhã** e **Sem prazo**.
 - Para voltar uma tarefa às pendentes, abra **Riscadas** e desmarque a caixinha.
 - Para apagar uma tarefa criada por engano: botão direito sobre ela → **Excluir tarefa**.
 
+## Linux
+
+Copie para uma pasta os três arquivos de `publicar/linux`: `Risca`, `risca.png` e `instalar.sh`.
+Depois escolha uma das formas:
+
+- **Abrir direto:** no terminal, dentro dessa pasta, rode `./Risca`.
+- **Colocar no menu de aplicativos:** rode `sh instalar.sh`.
+  Não é preciso senha de administrador. Para tirar do menu, rode `sh instalar.sh --remover`.
+
+Funciona em distribuições de 64 bits com área de trabalho gráfica (Ubuntu, Mint, Fedora,
+Debian, Zorin etc.). Não é preciso instalar o .NET: o arquivo já leva tudo junto.
+
 ## Onde ficam as tarefas
 
-Num arquivo no seu computador: `%APPDATA%\Risca\tarefas.json`
-(cole esse caminho na barra do Explorador de Arquivos para abrir a pasta).
-Para fazer backup, basta copiar esse arquivo.
+Num arquivo no seu computador:
+
+- **Windows:** `%APPDATA%\Risca\tarefas.json`
+  (cole esse caminho na barra do Explorador de Arquivos para abrir a pasta).
+- **Linux:** `~/.config/Risca/tarefas.json`
+
+Para fazer backup, basta copiar esse arquivo. O formato é o mesmo nos dois sistemas:
+dá para levar as tarefas de um computador para o outro copiando o arquivo.
 
 ## Requisitos
 
-Windows 10 ou 11. O Risca usa o .NET Framework 4.8, que já vem com o Windows.
+- **Windows:** Windows 10 ou 11, 64 bits.
+- **Linux:** qualquer distribuição de 64 bits (x86-64) com área de trabalho gráfica.
 
-## Como gerar o Risca.exe
+## Como gerar os executáveis
 
-Dê dois cliques em **compilar.bat**. Ele usa o compilador de C# que já vem no
-Windows e gera o `Risca.exe` nesta pasta. Não é preciso instalar nada.
+Precisa do [.NET SDK 10](https://dotnet.microsoft.com/download) (só para gerar; para usar, não).
+
+- **No Windows:** dê dois cliques em **compilar.bat**.
+- **No Linux:** rode `sh compilar.sh`.
+
+Os dois geram as duas versões na pasta `publicar`:
+`publicar/windows/Risca.exe` e `publicar/linux/Risca`.
 
 ## Estrutura
 
 | Caminho | O que é |
 | --- | --- |
-| `src\Programa.cs` | Início do app (idioma, tema, uma única janela aberta) |
-| `src\JanelaPrincipal.cs` | A janela, as listas e o calendário de prazo |
-| `src\Dialogo.cs` | Caixa de confirmação no estilo do app |
-| `src\Tarefa.cs` | A tarefa e a gravação no arquivo |
-| `src\Tema.xaml` | Cores e estilo dos campos, botões e menus |
-| `recursos\Risca.ico` | Ícone do app |
-| `ferramentas\gerar-icone.ps1` | Script que desenha o ícone |
+| `src/Programa.cs` | Início do app (fonte, uma única janela aberta) |
+| `src/App.axaml` | Tema: cores e estilo dos botões, caixinhas e menus |
+| `src/JanelaPrincipal.cs` | A janela, as listas e o calendário de prazo |
+| `src/Dialogo.cs` | Caixa de confirmação no estilo do app |
+| `src/Tarefa.cs` | A tarefa e a gravação no arquivo |
+| `src/Datas.cs` | Nomes de dias e meses em português |
+| `src/InstanciaUnica.cs` | Impede abrir duas janelas do Risca ao mesmo tempo |
+| `src/Risca.csproj` | Projeto (.NET 10 + Avalonia) |
+| `linux/instalar.sh` | Coloca o Risca no menu de aplicativos do Linux |
+| `recursos/Risca.ico` | Ícone do app |
+| `ferramentas/gerar-icone.ps1` | Script que desenha o ícone |

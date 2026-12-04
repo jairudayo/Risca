@@ -1,27 +1,34 @@
 @echo off
-rem Compila o Risca usando o compilador C# que ja vem com o Windows (.NET Framework 4.8).
-rem Nao precisa instalar nada. Gera o arquivo Risca.exe nesta pasta.
+rem Gera o Risca para Windows e para Linux, na pasta "publicar".
+rem Precisa do .NET SDK 10 (https://dotnet.microsoft.com/download).
+rem Quem só vai USAR o Risca não precisa instalar nada: o executável já leva tudo junto.
 
 setlocal
 cd /d "%~dp0"
-set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
-if not exist "%FW%\csc.exe" set FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319
-set WPF=%FW%\WPF
 
-"%FW%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:Risca.exe ^
-  /win32icon:recursos\Risca.ico ^
-  /resource:src\Tema.xaml,Risca.Tema.xaml ^
-  /r:"%WPF%\PresentationCore.dll" ^
-  /r:"%WPF%\PresentationFramework.dll" ^
-  /r:"%WPF%\WindowsBase.dll" ^
-  /r:"%FW%\System.Xaml.dll" ^
-  /r:"%FW%\System.Core.dll" ^
-  /r:"%FW%\System.Runtime.Serialization.dll" ^
-  src\*.cs
-
+where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo.
-  echo Falha ao compilar.
+  echo O .NET SDK nao esta instalado. Baixe em https://dotnet.microsoft.com/download
   exit /b 1
 )
-echo Pronto: Risca.exe
+
+echo Gerando versao Windows...
+dotnet publish src\Risca.csproj -c Release -r win-x64 -o publicar\windows --nologo -v q
+if errorlevel 1 goto falha
+
+echo Gerando versao Linux...
+dotnet publish src\Risca.csproj -c Release -r linux-x64 -o publicar\linux --nologo -v q
+if errorlevel 1 goto falha
+copy /y linux\instalar.sh publicar\linux\ >nul
+copy /y recursos\icone.png publicar\linux\risca.png >nul
+
+echo.
+echo Pronto:
+echo   publicar\windows\Risca.exe
+echo   publicar\linux\Risca  (e o instalar.sh, que cria o atalho no menu)
+exit /b 0
+
+:falha
+echo.
+echo Falha ao compilar.
+exit /b 1

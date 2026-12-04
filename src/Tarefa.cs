@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
@@ -18,7 +19,8 @@ namespace Risca
         public bool Concluida { get { return ConcluidaEm.HasValue; } }
     }
 
-    // Guarda as tarefas num arquivo JSON na pasta do usuário (%APPDATA%\Risca).
+    // Guarda as tarefas num arquivo JSON na pasta do usuário:
+    // %APPDATA%\Risca no Windows, ~/.config/Risca no Linux.
     public static class Armazenamento
     {
         public static readonly string Pasta = DefinirPasta();
@@ -35,7 +37,7 @@ namespace Risca
         static DataContractJsonSerializer Serializador()
         {
             var config = new DataContractJsonSerializerSettings();
-            config.DateTimeFormat = new DateTimeFormat("yyyy-MM-dd'T'HH:mm:ss");
+            config.DateTimeFormat = new DateTimeFormat("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
             return new DataContractJsonSerializer(typeof(List<Tarefa>), config);
         }
 

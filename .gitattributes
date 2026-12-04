@@ -1,0 +1,4 @@
+# Scripts do Linux precisam de fim de linha LF, senão não rodam.
+*.sh text eol=lf
+# O compilar.bat precisa de fim de linha CRLF para o Windows ler direito.
+*.bat text eol=crlf

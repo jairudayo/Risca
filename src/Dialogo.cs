@@ -1,36 +1,34 @@
-using System;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 
 namespace Risca
 {
-    // Caixa de diálogo escura e arredondada, no lugar da caixa de mensagem padrão do Windows.
-    public class Dialogo : Window
+    // Caixa de confirmação escura e arredondada, desenhada dentro da própria janela
+    // (sobre um fundo escurecido). Assim fica igual no Windows e em qualquer Linux,
+    // sem depender de como cada sistema desenha janelas transparentes.
+    public class Dialogo : Panel
     {
-        Dialogo(Window dono, string mensagem, string textoConfirmar, string textoCancelar)
+        readonly TaskCompletionSource<bool> resposta = new TaskCompletionSource<bool>();
+        readonly Button confirmar;
+        readonly Button cancelar;
+
+        Dialogo(string mensagem, string textoConfirmar, string textoCancelar)
         {
-            // Só dá para ter "dono" se a janela principal já estiver na tela.
-            if (dono != null && !dono.IsVisible) dono = null;
-            Owner = dono;
-            WindowStyle = WindowStyle.None;
-            AllowsTransparency = true;
-            Background = Brushes.Transparent;
-            ResizeMode = ResizeMode.NoResize;
-            SizeToContent = SizeToContent.WidthAndHeight;
-            ShowInTaskbar = false;
-            WindowStartupLocation = dono != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
-            FontFamily = new FontFamily("Segoe UI");
-            FontSize = 14;
-            Title = "Risca";
+            Background = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0));
 
             var texto = new TextBlock
             {
                 Text = mensagem,
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 300,
-                Foreground = (Brush)FindResource("Texto"),
+                Foreground = Tema.Texto,
                 LineHeight = 20
             };
 
@@ -43,59 +41,98 @@ namespace Risca
 
             if (textoCancelar != null)
             {
-                var cancelar = new Button
+                cancelar = new Button
                 {
                     Content = textoCancelar,
-                    Style = (Style)FindResource("BotaoDiscreto"),
+                    Theme = Tema.Recurso<ControlTheme>("BotaoDiscreto"),
                     Height = 34,
                     Padding = new Thickness(14, 0, 14, 0),
-                    IsCancel = true,
                     Margin = new Thickness(0, 0, 8, 0)
                 };
-                cancelar.Click += delegate { DialogResult = false; };
+                cancelar.Click += delegate { Fechar(false); };
                 botoes.Children.Add(cancelar);
             }
 
-            var confirmar = new Button
+            confirmar = new Button
             {
                 Content = textoConfirmar,
-                Style = (Style)FindResource("BotaoPrincipal"),
-                Height = 34,
-                IsDefault = true,
-                IsCancel = textoCancelar == null
+                Theme = Tema.Recurso<ControlTheme>("BotaoPrincipal"),
+                Height = 34
             };
-            confirmar.Click += delegate { DialogResult = true; };
+            confirmar.Click += delegate { Fechar(true); };
             botoes.Children.Add(confirmar);
 
             var painel = new StackPanel();
             painel.Children.Add(texto);
             painel.Children.Add(botoes);
 
-            var moldura = new Border
+            Children.Add(new Border
             {
-                Background = (Brush)FindResource("Elevado"),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x2E, 0x2E)),
+                Background = Tema.Elevado,
+                BorderBrush = Tema.Cor("#2E2E2E"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(22, 20, 22, 18),
                 MinWidth = 280,
+                Margin = new Thickness(20),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
                 Child = painel
-            };
-            // Permite arrastar a caixa pelo fundo.
-            moldura.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
-            Content = moldura;
+            });
 
-            Loaded += delegate { confirmar.Focus(); };
         }
 
-        public static bool Confirmar(Window dono, string mensagem, string textoConfirmar)
+        void Fechar(bool confirmou)
         {
-            return new Dialogo(dono, mensagem, textoConfirmar, "Cancelar").ShowDialog() == true;
+            resposta.TrySetResult(confirmou);
         }
 
-        public static void Avisar(Window dono, string mensagem)
+        // Enter confirma, Esc cancela. Nenhuma tecla passa para a janela de trás.
+        void AoApertarTecla(object remetente, KeyEventArgs e)
         {
-            new Dialogo(dono, mensagem, "OK", null).ShowDialog();
+            if (e.Key == Key.Escape)
+            {
+                Fechar(cancelar == null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter)
+            {
+                // Enter com o foco em "Cancelar" cancela; em qualquer outro lugar, confirma.
+                Fechar(cancelar == null || e.Source != cancelar);
+                e.Handled = true;
+            }
+        }
+
+        // Mostra a caixa sobre o conteúdo da janela e espera a resposta.
+        static async Task<bool> Mostrar(Panel camada, Control conteudo, string mensagem, string textoConfirmar, string textoCancelar)
+        {
+            var dialogo = new Dialogo(mensagem, textoConfirmar, textoCancelar);
+            var janela = TopLevel.GetTopLevel(camada);
+            IInputElement focoAnterior = janela?.FocusManager?.GetFocusedElement();
+
+            conteudo.IsEnabled = false;
+            camada.Children.Add(dialogo);
+            // As teclas são escutadas na janela inteira: valem mesmo se o foco não estiver na caixa.
+            janela?.AddHandler(KeyDownEvent, dialogo.AoApertarTecla, RoutingStrategies.Tunnel);
+            Dispatcher.UIThread.Post(delegate { dialogo.confirmar.Focus(NavigationMethod.Tab); }, DispatcherPriority.Loaded);
+
+            bool resultado = await dialogo.resposta.Task;
+
+            janela?.RemoveHandler(KeyDownEvent, dialogo.AoApertarTecla);
+            camada.Children.Remove(dialogo);
+            conteudo.IsEnabled = true;
+            focoAnterior?.Focus();
+            return resultado;
+        }
+
+        public static Task<bool> Confirmar(Panel camada, Control conteudo, string mensagem, string textoConfirmar)
+        {
+            return Mostrar(camada, conteudo, mensagem, textoConfirmar, "Cancelar");
+        }
+
+        public static Task Avisar(Panel camada, Control conteudo, string mensagem)
+        {
+            return Mostrar(camada, conteudo, mensagem, "OK", null);
         }
     }
 }

@@ -1,0 +1,229 @@
+<!-- Tema escuro e minimalista do Risca: cores, campos, botões, caixinhas e menus. -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Risca.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <!-- Cartão de tarefa -->
+    <Style Selector="Border.cartao">
+      <Setter Property="Background" Value="#141414"/>
+      <Setter Property="BorderBrush" Value="#1C1C1C"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style Selector="Border.cartao:pointerover">
+      <Setter Property="Background" Value="#1B1B1B"/>
+      <Setter Property="BorderBrush" Value="#262626"/>
+    </Style>
+
+    <!-- Campo de texto sem moldura (a moldura arredondada fica na barra de entrada) -->
+    <Style Selector="TextBox.entrada">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="CaretBrush" Value="#EDEDED"/>
+      <Setter Property="SelectionBrush" Value="#808080"/>
+      <Setter Property="SelectionForegroundBrush" Value="#0B0B0B"/>
+    </Style>
+    <Style Selector="TextBox.entrada:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TextBox.entrada:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TextBox.entrada:disabled /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TextBox.entrada:pointerover, TextBox.entrada:focus">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+    </Style>
+
+    <!-- Barra de entrada: borda acende quando algo dentro dela tem o foco -->
+    <Style Selector="Border.barra">
+      <Setter Property="Background" Value="#141414"/>
+      <Setter Property="BorderBrush" Value="#222222"/>
+    </Style>
+    <Style Selector="Border.barra:focus-within">
+      <Setter Property="BorderBrush" Value="#4A4A4A"/>
+    </Style>
+
+    <!-- Menu do botão direito -->
+    <Style Selector="ContextMenu">
+      <Setter Property="Background" Value="#1A1A1A"/>
+      <Setter Property="BorderBrush" Value="#2A2A2A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="4"/>
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="MinWidth" Value="140"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <!-- Dica ao passar o mouse -->
+    <Style Selector="ToolTip">
+      <Setter Property="Background" Value="#1A1A1A"/>
+      <Setter Property="BorderBrush" Value="#2A2A2A"/>
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="8,4"/>
+    </Style>
+  </Application.Styles>
+
+  <Application.Resources>
+    <!-- Cores de destaque do tema Fluent trocadas pelas do Risca -->
+    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#262626"/>
+    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#2E2E2E"/>
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#EDEDED"/>
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#EDEDED"/>
+    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#808080"/>
+
+    <!-- Contorno que aparece só ao navegar com a tecla Tab -->
+    <FocusAdornerTemplate x:Key="FocoTeclado">
+      <Border Margin="-2" CornerRadius="9" BorderBrush="#6A6A6A" BorderThickness="1.5"/>
+    </FocusAdornerTemplate>
+
+    <!-- Botão principal: branco, arredondado -->
+    <ControlTheme x:Key="BotaoPrincipal" TargetType="Button">
+      <Setter Property="Foreground" Value="#0B0B0B"/>
+      <Setter Property="Background" Value="#EDEDED"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusAdorner" Value="{StaticResource FocoTeclado}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="8"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="#FFFFFF"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#fundo">
+        <Setter Property="Background" Value="#C8C8C8"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Botão discreto: transparente, realça ao passar o mouse -->
+    <ControlTheme x:Key="BotaoDiscreto" TargetType="Button">
+      <Setter Property="Foreground" Value="#7C7C7C"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusAdorner" Value="{StaticResource FocoTeclado}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="8"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="#242424"/>
+      </Style>
+      <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="#EDEDED"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#fundo">
+        <Setter Property="Background" Value="#2E2E2E"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Caixinha redonda -->
+    <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusAdorner" Value="{StaticResource FocoTeclado}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">
+            <Grid Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0">
+              <Ellipse Name="circulo" Stroke="#555555" StrokeThickness="1.5" Fill="Transparent"/>
+              <Path Name="marca" Data="M 5,9.2 L 7.8,12 L 13,6.4" Stroke="#0B0B0B" StrokeThickness="2"
+                    StrokeLineCap="Round" StrokeJoin="Round" IsVisible="False"/>
+            </Grid>
+            <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Margin="12,0,0,0"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Ellipse#circulo">
+        <Setter Property="Stroke" Value="#A0A0A0"/>
+      </Style>
+      <Style Selector="^:checked /template/ Ellipse#circulo">
+        <Setter Property="Fill" Value="#9A9A9A"/>
+        <Setter Property="Stroke" Value="#9A9A9A"/>
+      </Style>
+      <Style Selector="^:checked /template/ Path#marca">
+        <Setter Property="IsVisible" Value="True"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Cabeçalho que abre e fecha a seção "Riscadas" -->
+    <ControlTheme x:Key="Alternador" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="#7C7C7C"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusAdorner" Value="{StaticResource FocoTeclado}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="8" Padding="10,7"
+                  BorderThickness="1" BorderBrush="Transparent">
+            <StackPanel Orientation="Horizontal">
+              <Path Name="seta" Data="M 0,0 L 3.5,3.5 L 0,7" Stroke="{TemplateBinding Foreground}"
+                    StrokeThickness="1.3" StrokeLineCap="Round" StrokeJoin="Round"
+                    VerticalAlignment="Center" Margin="0,1,12,0" RenderTransformOrigin="50%,50%"/>
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}"
+                                VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Foreground" Value="#EDEDED"/>
+      </Style>
+      <Style Selector="^:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="#151515"/>
+      </Style>
+      <Style Selector="^:checked /template/ Path#seta">
+        <Setter Property="RenderTransform" Value="rotate(90deg)"/>
+      </Style>
+    </ControlTheme>
+  </Application.Resources>
+</Application>
