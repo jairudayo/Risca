@@ -20,10 +20,18 @@
 
 Só isso. De propósito.
 
+## Baixar
+
+Na página da **[versão mais recente](https://github.com/jaidesu/Risca/releases/latest)**,
+em **Assets**, baixe o arquivo do seu sistema:
+
+- **Windows:** o que termina em `windows-x64.zip`. Extraia e abra o **Risca.exe**.
+  O executável não tem assinatura digital: se o Windows mostrar um aviso na primeira vez,
+  clique em **Mais informações** → **Executar assim mesmo**.
+- **Linux:** o que termina em `linux-x64.tar.gz`. Extraia e siga as instruções em [Linux](#linux).
+
 ## Como usar
 
-- **Windows:** abra o **Risca.exe** com dois cliques.
-- **Linux:** veja [Linux](#linux) abaixo.
 - Digite a tarefa e aperte **Enter** (ou clique em **Adicionar**).
 - Para definir um prazo, clique em **Prazo**: escolha um dia no calendário ou use
   os atalhos **Hoje**, **Amanhã** e **Sem prazo**.
@@ -32,10 +40,10 @@ Só isso. De propósito.
 
 ## Linux
 
-Copie para uma pasta os três arquivos de `publicar/linux`: `Risca`, `risca.png` e `instalar.sh`.
-Depois escolha uma das formas:
+Depois de extrair o arquivo baixado, abra o terminal na pasta que foi criada
+(ela tem `Risca`, `risca.png` e `instalar.sh`) e escolha uma das formas:
 
-- **Abrir direto:** no terminal, dentro dessa pasta, rode `./Risca`.
+- **Abrir direto:** rode `./Risca`.
 - **Colocar no menu de aplicativos:** rode `sh instalar.sh`.
   Não é preciso senha de administrador. Para tirar do menu, rode `sh instalar.sh --remover`.
 
